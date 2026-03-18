@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Train Ticket Suggestions</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f0ede8;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 2rem 1rem;
+      color: #1a1a1a;
+    }
+
+    main {
+      width: 100%;
+      max-width: 520px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 14px;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.10);
+      padding: 2rem;
+    }
+
+    h1 {
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: #111;
+      margin-bottom: 0.35rem;
+      line-height: 1.25;
+    }
+
+    .subtitle {
+      font-size: 0.92rem;
+      color: #666;
+      margin-bottom: 1.75rem;
+    }
+
+    .field {
+      margin-bottom: 1.1rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #555;
+      margin-bottom: 0.4rem;
+    }
+
+    select {
+      width: 100%;
+      padding: 0.65rem 0.85rem;
+      border: 1.5px solid #d0ccc8;
+      border-radius: 8px;
+      font-size: 1rem;
+      background: #fafaf9;
+      color: #1a1a1a;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.85rem center;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+
+    select:focus {
+      outline: none;
+      border-color: #1a56a0;
+      background-color: #fff;
+    }
+
+    .error-msg {
+      background: #fff3f3;
+      border: 1px solid #fca5a5;
+      border-radius: 8px;
+      padding: 0.65rem 0.9rem;
+      color: #b91c1c;
+      font-size: 0.9rem;
+      margin-bottom: 1rem;
+    }
+
+    button[type="submit"] {
+      width: 100%;
+      padding: 0.8rem;
+      background: #1a56a0;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 0.5rem;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    button[type="submit"]:hover { background: #154580; }
+    button[type="submit"]:active { transform: scale(0.99); }
+
+    #results {
+      margin-top: 1.75rem;
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .results-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: #888;
+      margin-bottom: 0.9rem;
+    }
+
+    .platform-card {
+      border-radius: 10px;
+      border: 1.5px solid #e8e4df;
+      border-left-width: 4px;
+      padding: 1rem 1.1rem;
+      margin-bottom: 0.85rem;
+      background: #fafaf9;
+    }
+
+    .platform-card:last-child { margin-bottom: 0; }
+
+    .platform-name {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 0.25rem;
+      color: #111;
+    }
+
+    .platform-reason {
+      font-size: 0.88rem;
+      color: #555;
+      line-height: 1.5;
+      margin-bottom: 0.75rem;
+    }
+
+    .platform-link {
+      display: inline-block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #1a56a0;
+      text-decoration: none;
+      border-bottom: 1.5px solid transparent;
+      transition: border-color 0.15s;
+    }
+
+    .platform-link:hover { border-color: #1a56a0; }
+
+    .no-result {
+      background: #f5f4f0;
+      border: 1.5px solid #ddd8d0;
+      border-radius: 10px;
+      padding: 1.1rem;
+      font-size: 0.92rem;
+      color: #555;
+      line-height: 1.6;
+    }
+
+    .no-result strong { color: #333; }
+
+    .no-result a {
+      color: #1a56a0;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .no-result a:hover { text-decoration: underline; }
+
+    .journey-summary {
+      font-size: 0.88rem;
+      color: #888;
+      margin-bottom: 1rem;
+    }
+
+    .journey-summary strong { color: #333; }
+
+    noscript {
+      display: block;
+      margin-top: 1rem;
+      text-align: center;
+      color: #b91c1c;
+      font-size: 0.95rem;
+    }
+
+    @media (max-width: 480px) {
+      .card { padding: 1.4rem 1.2rem; }
+      h1 { font-size: 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="card">
+      <h1>Train Ticket Suggestions</h1>
+      <p class="subtitle">Find the right place to book your European train journey.</p>
+
+      <form id="journey-form" novalidate>
+        <div class="field">
+          <label for="origin">From</label>
+          <select id="origin" name="origin" required>
+            <option value="">Select country&hellip;</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="destination">To</label>
+          <select id="destination" name="destination" required>
+            <option value="">Select country&hellip;</option>
+          </select>
+        </div>
+        <div id="form-error" class="error-msg" hidden></div>
+        <button type="submit">Find Booking Options</button>
+      </form>
+
+      <section id="results" hidden aria-live="polite"></section>
+    </div>
+  </main>
+
+  <noscript>This app requires JavaScript. Please enable it in your browser settings.</noscript>
+
+  <script>
+    // ── Data ────────────────────────────────────────────────────────────────
+
+    const COUNTRIES = [
+      { code: 'AL', name: 'Albania' },
+      { code: 'AD', name: 'Andorra' },
+      { code: 'AT', name: 'Austria' },
+      { code: 'BY', name: 'Belarus' },
+      { code: 'BE', name: 'Belgium' },
+      { code: 'BA', name: 'Bosnia and Herzegovina' },
+      { code: 'BG', name: 'Bulgaria' },
+      { code: 'HR', name: 'Croatia' },
+      { code: 'CZ', name: 'Czech Republic' },
+      { code: 'DK', name: 'Denmark' },
+      { code: 'EE', name: 'Estonia' },
+      { code: 'FI', name: 'Finland' },
+      { code: 'FR', name: 'France' },
+      { code: 'DE', name: 'Germany' },
+      { code: 'GR', name: 'Greece' },
+      { code: 'HU', name: 'Hungary' },
+      { code: 'IS', name: 'Iceland' },
+      { code: 'IE', name: 'Ireland' },
+      { code: 'IT', name: 'Italy' },
+      { code: 'XK', name: 'Kosovo' },
+      { code: 'LV', name: 'Latvia' },
+      { code: 'LI', name: 'Liechtenstein' },
+      { code: 'LT', name: 'Lithuania' },
+      { code: 'LU', name: 'Luxembourg' },
+      { code: 'MT', name: 'Malta' },
+      { code: 'MD', name: 'Moldova' },
+      { code: 'MC', name: 'Monaco' },
+      { code: 'ME', name: 'Montenegro' },
+      { code: 'NL', name: 'Netherlands' },
+      { code: 'MK', name: 'North Macedonia' },
+      { code: 'NO', name: 'Norway' },
+      { code: 'PL', name: 'Poland' },
+      { code: 'PT', name: 'Portugal' },
+      { code: 'RO', name: 'Romania' },
+      { code: 'RU', name: 'Russia' },
+      { code: 'SM', name: 'San Marino' },
+      { code: 'RS', name: 'Serbia' },
+      { code: 'SK', name: 'Slovakia' },
+      { code: 'SI', name: 'Slovenia' },
+      { code: 'ES', name: 'Spain' },
+      { code: 'SE', name: 'Sweden' },
+      { code: 'CH', name: 'Switzerland' },
+      { code: 'TR', name: 'Turkey' },
+      { code: 'UA', name: 'Ukraine' },
+      { code: 'GB', name: 'United Kingdom' },
+      { code: 'VA', name: 'Vatican City' },
+    ];
+
+    const PLATFORMS = {
+      db: {
+        name: 'Deutsche Bahn',
+        url: 'https://www.bahn.de',
+        linkLabel: 'bahn.de',
+        reason: 'Germany\'s national rail operator. Covers domestic German travel and international routes to and from Germany, including direct services to neighbouring countries.',
+        color: '#e2001a',
+      },
+      sj: {
+        name: 'SJ',
+        url: 'https://www.sj.se',
+        linkLabel: 'sj.se',
+        reason: 'Sweden\'s national rail operator. Covers all domestic Swedish routes and international services departing from Denmark.',
+        color: '#007c4e',
+      },
+      entur: {
+        name: 'Entur',
+        url: 'https://www.entur.org',
+        linkLabel: 'entur.org',
+        reason: 'Norway\'s national journey planner and ticketing platform. Covers all journeys involving Norway.',
+        color: '#181c56',
+      },
+    };
+
+    // ── Booking logic ────────────────────────────────────────────────────────
+
+    function getSuggestions(origin, destination) {
+      const suggestions = [];
+
+      // Deutsche Bahn: any journey with Germany as an endpoint
+      if (origin === 'DE' || destination === 'DE') {
+        suggestions.push('db');
+      }
+
+      // SJ: journeys starting in Sweden, ending in Sweden, or starting in Denmark
+      if (origin === 'SE' || destination === 'SE' || origin === 'DK') {
+        suggestions.push('sj');
+      }
+
+      // Entur: any journey involving Norway
+      if (origin === 'NO' || destination === 'NO') {
+        suggestions.push('entur');
+      }
+
+      return suggestions;
+    }
+
+    // ── DOM helpers ──────────────────────────────────────────────────────────
+
+    function countryName(code) {
+      const c = COUNTRIES.find(c => c.code === code);
+      return c ? c.name : code;
+    }
+
+    function renderResults(origin, destination, platformIds) {
+      const resultsEl = document.getElementById('results');
+
+      const fromName = countryName(origin);
+      const toName   = countryName(destination);
+
+      let html = `<p class="journey-summary">Journey: <strong>${fromName}</strong> → <strong>${toName}</strong></p>`;
+
+      if (platformIds.length === 0) {
+        html += `
+          <div class="no-result">
+            <strong>No specific platform found for this route.</strong><br>
+            For international journeys without a dedicated national operator, try:
+            <a href="https://www.thetrainline.com" target="_blank" rel="noopener">Trainline</a>
+            or
+            <a href="https://www.raileurope.com" target="_blank" rel="noopener">Rail Europe</a>.
+          </div>`;
+      } else {
+        html += `<p class="results-label">${platformIds.length === 1 ? 'Recommended platform' : 'Recommended platforms'}</p>`;
+        for (const id of platformIds) {
+          const p = PLATFORMS[id];
+          html += `
+            <div class="platform-card" style="border-left-color: ${p.color}">
+              <div class="platform-name">${p.name}</div>
+              <div class="platform-reason">${p.reason}</div>
+              <a class="platform-link" href="${p.url}" target="_blank" rel="noopener">
+                Book at ${p.linkLabel} &rarr;
+              </a>
+            </div>`;
+        }
+      }
+
+      resultsEl.innerHTML = html;
+      resultsEl.hidden = false;
+    }
+
+    // ── Initialisation ───────────────────────────────────────────────────────
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const originEl      = document.getElementById('origin');
+      const destinationEl = document.getElementById('destination');
+      const formErrorEl   = document.getElementById('form-error');
+      const form          = document.getElementById('journey-form');
+
+      // Populate dropdowns
+      for (const { code, name } of COUNTRIES) {
+        const opt = `<option value="${code}">${name}</option>`;
+        originEl.insertAdjacentHTML('beforeend', opt);
+        destinationEl.insertAdjacentHTML('beforeend', opt);
+      }
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+
+        const origin      = originEl.value;
+        const destination = destinationEl.value;
+
+        // Validation
+        if (!origin || !destination) {
+          formErrorEl.textContent = 'Please select both an origin and a destination country.';
+          formErrorEl.hidden = false;
+          document.getElementById('results').hidden = true;
+          return;
+        }
+
+        if (origin === destination) {
+          formErrorEl.textContent = 'Origin and destination must be different countries.';
+          formErrorEl.hidden = false;
+          document.getElementById('results').hidden = true;
+          return;
+        }
+
+        formErrorEl.hidden = true;
+
+        const suggestions = getSuggestions(origin, destination);
+        renderResults(origin, destination, suggestions);
+      });
+    });
+  </script>
+</body>
+</html>
