@@ -184,6 +184,21 @@
 
     .no-result a:hover { text-decoration: underline; }
 
+    .also-railfinder {
+      margin-top: 0.9rem;
+      font-size: 0.85rem;
+      color: #888;
+      text-align: center;
+    }
+
+    .also-railfinder a {
+      color: #1a56a0;
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .also-railfinder a:hover { text-decoration: underline; }
+
     .journey-summary {
       font-size: 0.88rem;
       color: #888;
@@ -353,10 +368,8 @@
         html += `
           <div class="no-result">
             <strong>No specific platform found for this route.</strong><br>
-            For international journeys without a dedicated national operator, try:
-            <a href="https://www.thetrainline.com" target="_blank" rel="noopener">Trainline</a>
-            or
-            <a href="https://www.raileurope.com" target="_blank" rel="noopener">Rail Europe</a>.
+            Try <a href="https://www.railfinder.eu" target="_blank" rel="noopener">Railfinder</a>
+            — a European train search tool that covers a wide range of international routes.
           </div>`;
       } else {
         html += `<p class="results-label">${platformIds.length === 1 ? 'Recommended platform' : 'Recommended platforms'}</p>`;
@@ -371,6 +384,11 @@
               </a>
             </div>`;
         }
+        html += `
+          <div class="also-railfinder">
+            For multi-operator routes, also check
+            <a href="https://www.railfinder.eu" target="_blank" rel="noopener">Railfinder</a>.
+          </div>`;
       }
 
       resultsEl.innerHTML = html;
